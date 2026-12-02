@@ -213,6 +213,28 @@ ${throwing
 <path d='M0 186 Q8 166 30 170 Q40 150 64 160 Q80 144 104 158 Q126 146 142 164 Q168 160 176 180 Q180 196 160 198 L16 198 Q-4 198 0 186Z' fill='url(#cl)'/>
 </svg>`;
 
+SVG.elf = (throwing) => `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140'>
+<defs><radialGradient id='ef' cx='45%' cy='40%' r='65%'><stop offset='0' stop-color='#ffe2cc'/><stop offset='1' stop-color='#f0b08a'/></radialGradient>
+<linearGradient id='eg' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#3fbf5a'/><stop offset='1' stop-color='#1f7a35'/></linearGradient></defs>
+<path d='M38 128 L36 138 L26 138 Q24 132 32 130Z M62 128 L64 138 L74 138 Q76 132 68 130Z' fill='#8a2a1a'/>
+<rect x='34' y='108' width='10' height='24' fill='#e3262f'/><rect x='56' y='108' width='10' height='24' fill='#e3262f'/>
+<rect x='34' y='114' width='10' height='5' fill='#fff'/><rect x='56' y='114' width='10' height='5' fill='#fff'/>
+<path d='M28 76 Q50 66 72 76 L78 112 Q50 120 22 112Z' fill='url(#eg)'/>
+<path d='M22 108 l7 8 l7 -8 l7 8 l7 -8 l7 8 l7 -8 l7 8 l7 -8 L78 112 Q50 122 22 112Z' fill='#ffd76a'/>
+<rect x='26' y='92' width='48' height='7' fill='#5a3010'/><rect x='45' y='90' width='10' height='11' rx='2' fill='#ffd76a'/>
+${throwing
+ ? `<path d='M70 80 Q84 64 88 44' stroke='#2fa84a' stroke-width='10' fill='none' stroke-linecap='round'/><circle cx='89' cy='38' r='9' fill='#f8fbff' stroke='#a9c0e6' stroke-width='2'/>`
+ : `<path d='M70 80 Q82 90 82 104' stroke='#2fa84a' stroke-width='10' fill='none' stroke-linecap='round'/><circle cx='82' cy='108' r='8' fill='#f8fbff' stroke='#a9c0e6' stroke-width='2'/>`}
+<path d='M30 80 Q18 92 20 104' stroke='#2fa84a' stroke-width='10' fill='none' stroke-linecap='round'/><circle cx='20' cy='106' r='5' fill='#f0b08a'/>
+<path d='M24 46 L6 34 Q12 52 28 56Z M76 46 L94 34 Q88 52 72 56Z' fill='#f0b08a'/>
+<circle cx='50' cy='52' r='24' fill='url(#ef)'/>
+<circle cx='40' cy='60' r='5' fill='#ff8f8f' opacity='.6'/><circle cx='60' cy='60' r='5' fill='#ff8f8f' opacity='.6'/>
+<circle cx='42' cy='50' r='3.5' fill='#222'/><circle cx='58' cy='50' r='3.5' fill='#222'/><circle cx='43' cy='49' r='1.2' fill='#fff'/><circle cx='59' cy='49' r='1.2' fill='#fff'/>
+<path d='M42 62 Q50 70 58 62' stroke='#8a2a1a' stroke-width='2.5' fill='none' stroke-linecap='round'/>
+<path d='M26 40 Q34 2 78 6 Q66 14 72 36Z' fill='#e3262f'/><circle cx='80' cy='6' r='6' fill='#fff'/>
+<path d='M24 42 Q50 30 76 42 L74 34 Q50 24 26 34Z' fill='#fff'/>
+</svg>`;
+
 SVG.gift = (body, ribbon) => `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>
 <defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='${body[0]}'/><stop offset='1' stop-color='${body[1]}'/></linearGradient></defs>
 <rect x='14' y='40' width='72' height='54' rx='5' fill='url(#g)'/>
@@ -266,6 +288,7 @@ const assets=Promise.all([
  loadSvg('snow0',SVG.snowman('none'),400,540),
  loadSvg('sleigh0',SVG.sleigh(0),920,340),loadSvg('sleigh1',SVG.sleigh(1),920,340),
  loadSvg('grum0',SVG.grumble(false),360,400),loadSvg('grum1',SVG.grumble(true),360,400),
+ loadSvg('elf0',SVG.elf(false),200,280),loadSvg('elf1',SVG.elf(true),200,280),
  ...GIFT_COLORS.map((g,i)=>loadSvg('gift'+i,SVG.gift(g[0],g[1]),200,200)),
  loadSvg('gold',SVG.goldGift(),200,200),loadSvg('cocoa',SVG.cocoa(),200,200),
  loadSvg('cane',SVG.cane(),200,200),loadSvg('star',SVG.star(),200,200),loadSvg('ball',SVG.snowball(),160,160)
@@ -360,7 +383,9 @@ const S={state:'menu',score:0,lives:5,level:1,best:0,combo:0,maxCombo:0,t:0,shak
 try{S.best=+localStorage.getItem('snowman_best')||0}catch(e){}
 const player={x:0,vx:0,tx:null,w:0,h:0,blink:0,squash:0,tilt:0,walk:0,happy:0,hurt:0,look:{x:0,y:0},basket:[]};
 const santa={x:0,y:0,baseY:0,dir:1,speed:0,frame:0,ft:0,drop:0,active:false,wait:1,burst:0,hoho:0};
-const grumbles=[],items=[],balls=[],parts=[],keys={};
+const grumbles=[],items=[],balls=[],parts=[],keys={},elves=[],elfBalls=[];
+const K1=()=>Math.min(9,Math.floor(S.score/1000));
+const gScale=n=>n>=3?.74:n>=2?.86:1;
 let grumbleTimer=3;
 
 /* сложность: растёт и от очков, и от времени */
@@ -370,7 +395,7 @@ function LV(){const d=S.level-1;return{
  spread:d>=4?.35:0}}
 
 function reset(){Object.assign(S,{score:0,lives:5,level:1,combo:0,maxCombo:0,t:0,shake:0,caught:0,missed:0,hits:0,dodges:0,shield:0,dbl:0,inv:0,frenzy:0,wind:0,windT:14,hitFlash:0});
- items.length=balls.length=parts.length=grumbles.length=0;player.x=W/2;player.tx=null;player.vx=0;player.basket=[];player.hurt=0;player.happy=0;
+ items.length=balls.length=parts.length=grumbles.length=elves.length=elfBalls.length=0;player.x=W/2;player.tx=null;player.vx=0;player.basket=[];player.hurt=0;player.happy=0;
  santa.active=false;santa.wait=.3;grumbleTimer=2.5;updHud()}
 
 /* ---------- HUD ---------- */
@@ -414,8 +439,8 @@ function spawnGrumble(){const L=LV();if(grumbles.length>=L.maxGrumbles||S.frenzy
  let x,tries=0;do{x=U*12+Math.random()*(W-U*24);tries++}while(tries<8&&grumbles.some(g=>Math.abs(g.x-x)<U*24));
  grumbles.push({x,y:-U*25,ty:Math.max(H*.16,santaFloor())+Math.random()*H*.1,t:0,life:5+Math.random()*4,throwT:.6+Math.random()*.6,state:'in',wind:0,laugh:0,bob:Math.random()*6})}
 function throwBall(g,L){const sx=g.x+U*7,sy=g.y-U*3;const lead=player.vx*.35;const n=(L.spread&&Math.random()<.35)?3:1;
- for(let k=0;k<n;k++){const tx=player.x+lead+(k-(n-1)/2)*U*18+(Math.random()-.5)*U*6,ty=groundY-player.h*.5;const T=Math.max(.45,(ty-sy)/L.ballSpeed);
-  balls.push({x:sx,y:sy,vx:(tx-sx)/T,vy:L.ballSpeed,r:U*3.2,rot:0,owner:g,near:false})}
+ for(let k=0;k<n;k++){const tx=player.x+lead+(k-(n-1)/2)*U*18+(Math.random()-.5)*U*6,ty=groundY-player.h*.5;const bs=L.ballSpeed*(1+.08*(grumbles.length-1)),T=Math.max(.45,(ty-sy)/bs);
+  balls.push({x:sx,y:sy,vx:(tx-sx)/T,vy:bs,r:U*3.2,rot:0,owner:g,near:false})}
  SFX.throw();particle(sx,sy,'#e8f0ff',6,.4)}
 function updGrumbles(dt,L){grumbleTimer-=dt;if(grumbleTimer<=0){spawnGrumble();grumbleTimer=L.grumbleEvery*(.6+Math.random()*.7)}
  for(let i=grumbles.length-1;i>=0;i--){const g=grumbles[i];g.t+=dt;if(g.laugh>0)g.laugh-=dt;
@@ -426,12 +451,31 @@ function updGrumbles(dt,L){grumbleTimer-=dt;if(grumbleTimer<=0){spawnGrumble();g
    if(g.throwT<=0){g.wind=0;g.release=.25;throwBall(g,L);g.throwT=L.throwEvery*(.7+Math.random()*.6)}
    if(g.release>0)g.release-=dt;
    if(g.t>g.life){g.state='out';floatText(g.x,g.y-U*8,'Пф!','#b8f08a',.8)}}
-  else{g.y-=dt*H*.7;if(g.y<-U*30)grumbles.splice(i,1)}}}
+  else{g.y-=dt*H*.7;if(g.y<-U*30)grumbles.splice(i,1)}
+  g.sc=(g.sc||gScale(grumbles.length))+(gScale(grumbles.length)-(g.sc||1))*Math.min(1,dt*4)}}
+
+/* ---------- Эльфы-помощники ---------- */
+function updElves(dt){const k=K1(),n=S.score>=4000?2:k>=1?1:0;
+ while(elves.length<n){const i=elves.length;elves.push({side:i?1:-1,cd:2.5,throwA:0,vol:[]});
+  popLevel(i?'Второй эльф! 🧝':'Эльф-помощник! 🧝','кидает снежки в Ворчунов');SFX.power();particle(i?W-U*10:U*10,groundY-U*12,'#7dff8a',24,1)}
+ for(const e of elves){e.x=e.side<0?U*9:W-U*9;e.y=groundY;if(e.throwA>0)e.throwA-=dt;
+  const shots=Math.min(3,e.side<0?k:k-3);
+  const tg=grumbles.filter(g=>g.state==='idle');
+  if(e.vol.length){e.volT-=dt;if(e.volT<=0){const g=e.vol.shift();if(g.state!=='out'){elfShot(e,g)}e.volT=.18}}
+  else{e.cd-=dt;if(e.cd<=0&&tg.length&&S.frenzy<=0){for(let s=0;s<shots;s++)e.vol.push(tg[s%tg.length]);e.volT=0;e.cd=7+Math.random()*3}}}
+ for(let i=elfBalls.length-1;i>=0;i--){const b=elfBalls[i];b.t+=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=H*.5*dt;b.rot+=dt*8;
+  if(Math.random()<dt*30)parts.push({x:b.x,y:b.y,vx:0,vy:0,life:0,max:.2,col:'rgba(160,255,170,.6)',r:b.r*.35,g:0});
+  let hit=null;for(const g of grumbles){if(g.state==='out')continue;const r=U*10*(g.sc||1);if(Math.hypot(b.x-g.x,b.y-g.y)<r+b.r){hit=g;break}}
+  if(hit){elfBalls.splice(i,1);hit.state='out';hit.wind=0;S.score+=15;particle(hit.x,hit.y,'#e8f0ff',26,1.2);floatText(hit.x,hit.y-U*8,'Бац! +15','#7dff8a',1);SFX.dodge();continue}
+  if(b.y<-U*20||b.t>2.5)elfBalls.splice(i,1)}}
+function elfShot(e,g){const sx=e.x+e.side*-U*3,sy=e.y-U*16,T=.75,G=H*.5;
+ const tx=g.x+(Math.random()-.5)*U*17,ty=g.y+(Math.random()-.5)*U*6;
+ elfBalls.push({x:sx,y:sy,vx:(tx-sx)/T,vy:(ty-sy)/T-G*T/2,r:U*2.6,rot:0,t:0});e.throwA=.3;SFX.throw()}
 
 /* ---------- главный апдейт ---------- */
 function update(dt){const L=LV();S.t+=dt;
  // игрок
- const pw=U*20,speed=W*1.2;player.w=pw;player.h=pw*1.35;
+ const pw=U*20,speed=W*1.2*(1+.05*K1());player.w=pw;player.h=pw*1.35;
  const dir=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0);
  if(dir){player.tx=null;player.vx+=(dir*speed-player.vx)*Math.min(1,dt*14)}
  else if(player.tx!=null){const d=player.tx-player.x;player.vx+=(Math.max(-speed*1.5,Math.min(speed*1.5,d*12))-player.vx)*Math.min(1,dt*18)}
@@ -452,7 +496,7 @@ function update(dt){const L=LV();S.t+=dt;
  S.windT-=dt;if(S.level>=3&&S.windT<=0&&S.wind<=0&&S.frenzy<=0){S.wind=3.5;S.windDir=Math.random()<.5?-1:1;S.windT=10+Math.random()*8;SFX.whoosh();popLevel('Ветер! 💨',S.windDir>0?'дует вправо →':'← дует влево')}
  if(S.wind>0)S.wind-=dt;const windAcc=S.wind>0?S.windDir*W*.25*Math.min(1,S.wind):0;
 
- updSanta(dt,L);updGrumbles(dt,L);
+ updSanta(dt,L);updGrumbles(dt,L);updElves(dt);
 
  // подарки
  const bx=player.x,by=groundY-player.h*.37,bw=player.w*.4;
@@ -528,7 +572,7 @@ function render(dt){const t=performance.now()/1000;ctx.save();
  // Санта
  if(santa.active&&IMG.sleigh0){const im=IMG['sleigh'+santa.frame],w=U*62,h=w*170/460;ctx.save();ctx.translate(santa.x,santa.y);ctx.rotate(Math.cos(S.t*2.6)*.04*santa.dir);if(santa.dir<0)ctx.scale(-1,1);ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore()}
  // Ворчуны
- for(const g of grumbles){const w=U*21,h=w*200/180;const raise=g.wind||g.release>0;const im=IMG[raise?'grum1':'grum0'];if(!im)continue;
+ for(const g of grumbles){const w=U*21*(g.sc||1),h=w*200/180;const raise=g.wind||g.release>0;const im=IMG[raise?'grum1':'grum0'];if(!im)continue;
   ctx.save();ctx.translate(g.x,g.y+Math.sin(g.t*2.4+g.bob)*U*.8);
   if(g.wind)ctx.translate(Math.sin(t*50)*U*.35,0);if(g.release>0)ctx.rotate(-.08*g.release*4);if(g.laugh>0)ctx.scale(1+.05*Math.sin(t*30),1-.05*Math.sin(t*30));
   ctx.drawImage(im,-w/2,-h/2,w,h);
@@ -540,6 +584,10 @@ function render(dt){const t=performance.now()/1000;ctx.save();
  // снежки + метка падения
  for(const b of balls){const lx=b.x+b.vx*((groundY-b.y)/b.vy),k=Math.max(0,1-(groundY-b.y)/H);ctx.fillStyle='rgba(180,40,60,'+(.15+k*.35)+')';ctx.beginPath();ctx.ellipse(lx,groundY+2,b.r*(.6+k),b.r*.3,0,0,7);ctx.fill();
   const s=b.r*2.4;ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.rot);ctx.drawImage(IMG.ball,-s/2,-s/2,s,s);ctx.restore()}
+ // эльфы и их снежки
+ for(const e of elves){const im=IMG[e.throwA>0?'elf1':'elf0'];if(!im)continue;const w=U*13,h=w*1.4,hop=Math.abs(Math.sin(t*3+e.side))*U*.8;
+  ctx.save();ctx.translate(e.x,e.y-hop);if(e.side>0)ctx.scale(-1,1);ctx.drawImage(im,-w/2,-h,w,h);ctx.restore()}
+ for(const b of elfBalls){const s=b.r*2.4;ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.rot);ctx.shadowColor='#7dff8a';ctx.shadowBlur=10;ctx.drawImage(IMG.ball,-s/2,-s/2,s,s);ctx.restore()}
  // игрок
  if(S.state!=='menu'&&!(S.inv>0&&player.hurt<=0&&Math.floor(t*14)%2))drawSnowman(t);
  // частицы
