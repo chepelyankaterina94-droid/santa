@@ -72,7 +72,7 @@ h1{margin:0 0 6px;font-size:clamp(26px,7vw,36px);line-height:1.1;background:line
  <div class="card win">
   <div class="trophy">🏆</div>
   <h1>Поздравляем!</h1>
-  <p style="font-size:18px">Ты прошёл все <b>10 уровней</b>!<br>Снеговик собрал все подарки Санты, а Снежный Ворчун остался ни с чем ☃️🎄</p>
+  <p style="font-size:18px">Ты прошёл все <b>15 уровней</b>!<br>Снеговик собрал все подарки Санты, а Снежный Ворчун остался ни с чем ☃️🎄</p>
   <div class="big" id="winScore">0</div>
   <p class="muted" id="winInfo"></p>
   <div class="prize">🎁 Покажи этот экран<br><b>Александру Валерьевичу</b><br>для получения подарка!</div>
@@ -389,9 +389,11 @@ const gScale=n=>n>=3?.74:n>=2?.86:1;
 let grumbleTimer=3;
 
 /* сложность: растёт и от очков, и от времени */
-function LV(){const d=S.level-1;return{
- santaSpeed:W*(.22+d*.035),dropEvery:Math.max(.28,.75-d*.06),fall:H*(.30+d*.04),grav:H*(.55+d*.05),
- grumbleEvery:Math.max(1.5,3.4-d*.3),throwEvery:Math.max(.8,1.7-d*.1),ballSpeed:H*(.36+d*.035),maxGrumbles:Math.min(3,1+Math.floor(d/2)),
+// пороги очков для уровней 1..15 и победы; до 10 сложность растёт мягко, после 10 — круто
+const LVL_T=[0,300,700,1200,1800,2500,3300,4200,5200,6300,7600,9000,10500,12100,13800,15600];
+function LV(){const d=S.level<=10?(S.level-1)*.8:7.2+(S.level-10)*1.5;return{
+ santaSpeed:W*(.22+d*.035),dropEvery:Math.max(.24,.75-d*.06),fall:H*(.30+d*.04),grav:H*(.55+d*.05),
+ grumbleEvery:Math.max(1.0,3.4-d*.3),throwEvery:Math.max(.6,1.7-d*.1),ballSpeed:H*(.36+d*.035),maxGrumbles:Math.min(3,1+Math.floor(d/2)),
  spread:d>=4?.35:0}}
 
 function reset(){Object.assign(S,{score:0,lives:5,level:1,combo:0,maxCombo:0,t:0,shake:0,caught:0,missed:0,hits:0,dodges:0,shield:0,dbl:0,inv:0,frenzy:0,wind:0,windT:14,hitFlash:0});
@@ -401,7 +403,7 @@ function reset(){Object.assign(S,{score:0,lives:5,level:1,combo:0,maxCombo:0,t:0
 /* ---------- HUD ---------- */
 const $=id=>document.getElementById(id);
 function updHud(){$('lives').textContent='❤️'.repeat(Math.max(0,S.lives))+'🤍'.repeat(Math.max(0,5-S.lives));$('score').textContent=S.score;
- $('lvlTxt').textContent='Уровень '+S.level+'/10';const m=comboMul();$('comboTxt').textContent=S.combo>=3?('Комбо '+S.combo+(m>1?'  ×'+m:'')):'';
+ $('lvlTxt').textContent='Уровень '+S.level+'/15';const m=comboMul();$('comboTxt').textContent=S.combo>=3?('Комбо '+S.combo+(m>1?'  ×'+m:'')):'';
  $('comboFill').style.width=Math.min(100,(S.combo>=10?100:(S.combo%5)/5*100))+'%';
  const b=[];if(S.shield>0)b.push('⭐ '+Math.ceil(S.shield));if(S.dbl>0)b.push('🍭×2 '+Math.ceil(S.dbl));if(S.frenzy>0)b.push('🎁 '+Math.ceil(S.frenzy));if(S.wind>0)b.push('💨');$('buffs').textContent=b.join('   ')}
 function comboMul(){return S.combo>=10?3:S.combo>=5?2:1}
@@ -517,8 +519,8 @@ function update(dt){const L=LV();S.t+=dt;
   if(b.y>groundY){balls.splice(i,1);particle(b.x,groundY,'#e8f0ff',12,.8);for(let k=0;k<3;k++)parts.push({x:b.x+(k-1)*b.r,y:groundY-2,vx:0,vy:0,life:0,max:1.2,col:'rgba(255,255,255,.9)',r:b.r*.5,g:0})}}
 
  // уровень
- const nl=1+Math.floor(Math.sqrt(S.score/90));if(nl>10){victory();return}if(nl>S.level){S.level=nl;music.tempo=Math.max(.19,.27-(nl-1)*.012);SFX.level();confetti(80);flash('flash');
-  if(nl%3===0){S.frenzy=5;popLevel('Уровень '+nl,'🎁 Подарочный дождь!');santa.active=false;santa.wait=0}else popLevel('Уровень '+nl,nl>=3?'Ворчуны злятся сильнее':'');updHud()}
+ let nl=1;while(nl<LVL_T.length&&S.score>=LVL_T[nl])nl++;if(nl>15){victory();return}if(nl>S.level){S.level=nl;music.tempo=Math.max(.19,.27-(nl-1)*.012);SFX.level();confetti(80);flash('flash');
+  if(nl%3===0){S.frenzy=5;popLevel('Уровень '+nl,'🎁 Подарочный дождь!');santa.active=false;santa.wait=0}else popLevel('Уровень '+nl,nl===11?'🔥 Теперь по-настоящему трудно!':nl>=14?'Финишная прямая!':nl>=3?'Ворчуны злятся сильнее':'');updHud()}
  if(Math.floor(S.t*4)!==Math.floor((S.t-dt)*4))updHud()}
 
 function collect(it){player.squash=1;player.happy=.45;const mulPU=S.dbl>0?2:1;let pts=0;
